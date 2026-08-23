@@ -114,7 +114,7 @@ git clone https://github.com/FIAP-Iniciacao-Cientifica/Gamefication-Energy.git
 
 ## 2. Abrir o projeto
 
-Abra um terminal na pasta onde está localizado o arquivo **pom.xml**.
+Abra um terminal na pasta onde está localizado o arquivo **pom.xml** (demo-back).
 
 ---
 
