@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Energy Lab - Painel de Controle</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
+
+        :root {
+            --green-glow: #00ff41;
+            --red-glow: #ff003c;
+            --bg-dark: #121212;
+            --monitor-bg: #050505;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            background: var(--bg-dark);
+            color: #fff;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        h1 {
+            margin-top: 20px;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .container {
+            display: flex;
+            justify-content: center;
+            /* Centraliza tudo */
+            gap: 30px;
+            /* Cria um espaço rígido entre as mesas e o monitor */
+            align-items: flex-end;
+            width: 98%;
+            max-width: 1600px;
+            height: 75vh;
+            margin-top: 20px;
+        }
+
+        /* --- MESAS DE CONTROLE --- */
+        .desk {
+            width: 24%;
+            /* Reduzido para evitar sobreposição */
+            background: linear-gradient(145deg, #333, #1a1a1a);
+            border-top: 8px solid #555;
+            border-radius: 15px 15px 0 0;
+            padding: 20px;
+            box-shadow: inset 0 5px 15px rgba(0, 0, 0, 0.8), 0 -5px 20px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            height: 85%;
+        }
+
+        .desk h2 {
+            text-align: center;
+            margin-top: 0;
+            text-transform: uppercase;
+        }
+
+        .green-team h2 {
+            color: var(--green-glow);
+            text-shadow: 0 0 5px var(--green-glow);
+        }
+
+        .red-team h2 {
+            color: var(--red-glow);
+            text-shadow: 0 0 5px var(--red-glow);
+        }
+
+        .progress-container {
+            background: #111;
+            border: 2px solid #444;
+            border-radius: 10px;
+            padding: 10px;
+            margin-bottom: 20px;
+        }
+
+        .progress-bar-bg {
+            background: #222;
+            height: 40px;
+            border-radius: 5px;
+            overflow: hidden;
+            position: relative;
+            border: 1px solid #000;
+        }
+
+        .progress-fill {
+            height: 100%;
+            transition: width 0.3s ease-in-out;
+        }
+
+        .fill-green {
+            background: var(--green-glow);
+            box-shadow: 0 0 15px var(--green-glow);
+            width: 0%;
+        }
+
+        .fill-red {
+            background: var(--red-glow);
+            box-shadow: 0 0 15px var(--red-glow);
+            width: 0%;
+        }
+
+        .cycle-text {
+            position: absolute;
+            width: 100%;
+            text-align: center;
+            line-height: 40px;
+            font-weight: bold;
+            color: white;
+            text-shadow: 1px 1px 2px black;
+            z-index: 2;
+        }
+
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            min-height: 80px;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .btn {
+            padding: 20px;
+            font-size: 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            color: white;
+            font-weight: bold;
+            text-transform: uppercase;
+            box-shadow: 0 6px 0 #000;
+            transition: all 0.1s;
+            width: 100%;
+        }
+
+        .btn:active:not(:disabled) {
+            transform: translateY(6px);
+            box-shadow: 0 0 0 #000;
+        }
+
+        .btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .btn-generate {
+            background-color: #555;
+        }
+
+        .green-team .btn-generate:not(:disabled) {
+            background-color: #1e7a34;
+        }
+
+        .red-team .btn-generate:not(:disabled) {
+            background-color: #a31a2c;
+        }
+
+        .answer-buttons {
+            display: flex;
+            gap: 10px;
+            width: 100%;
+        }
+
+        .btn-answer {
+            flex: 1;
+            background-color: #007bff;
+            font-size: 24px;
+            display: none;
+        }
+
+        .waiting-text {
+            display: none;
+            color: #ffeb3b;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        /* --- MONITOR CENTRAL --- */
+        .monitor-stand {
+            width: 42%;
+            /* Ajustado para caber perfeitamente no meio */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 95%;
+        }
+
+        .monitor {
+            width: 100%;
+            background: var(--monitor-bg);
+            border: 15px solid #222;
+            border-bottom: 25px solid #1a1a1a;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+            padding: 20px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            font-family: 'Share Tech Mono', monospace;
+            box-sizing: border-box;
+        }
+
+        .global-score {
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 2px dashed #444;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+
+        .g-green {
+            color: var(--green-glow);
+        }
+
+        .g-red {
+            color: var(--red-glow);
+        }
+
+        .screen-content {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        #phaseDisplay {
+            font-size: 26px;
+            color: #aaa;
+            margin-bottom: 20px;
+        }
+
+        #questionDisplay {
+            font-size: 22px;
+            color: #fff;
+            margin-bottom: 30px;
+            line-height: 1.4;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            width: 100%;
+            display: none;
+        }
+
+        .option-text {
+            background: #111;
+            border: 1px solid #444;
+            padding: 15px;
+            font-size: 20px;
+            border-radius: 5px;
+            text-align: left;
+        }
+
+        .option-text strong {
+            color: #007bff;
+            margin-right: 10px;
+        }
+
+        .btn-start {
+            background-color: #ff9800;
+            padding: 15px 30px;
+            font-size: 24px;
+            margin-top: 20px;
+        }
+
+        #resetBtn {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            padding: 10px 20px;
+            background: #333;
+            border: 1px solid #555;
+            color: gray;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Energy Lab</h1>
+
+    <div class="container">
+        <div class="desk green-team">
+            <h2>Time Verde</h2>
+            <div class="progress-container">
+                <div style="text-align: center; margin-bottom: 5px;">Energia: <span id="greenTotalScore"
+                        style="font-size: 24px; font-weight: bold; color: var(--green-glow);">0</span>/100</div>
+                <div class="progress-bar-bg">
+                    <div class="cycle-text">Ciclo: <span id="greenCycleText">0</span>/10</div>
+                    <div id="greenCycleBar" class="progress-fill fill-green"></div>
+                </div>
+            </div>
+            <div class="controls">
+                <button id="greenGenerateBtn" class="btn btn-generate" onclick="sendClick('green')">GIRAR
+                    MANIVELA</button>
+                <div id="greenAnswerBlock" class="answer-buttons">
+                    <button class="btn btn-answer" onclick="sendAnswer('green', 'A')">A</button>
+                    <button class="btn btn-answer" onclick="sendAnswer('green', 'B')">B</button>
+                </div>
+                <div id="greenWait" class="waiting-text">RESPOSTA ENVIADA!</div>
+            </div>
+        </div>
+
+        <div class="monitor-stand">
+            <div class="monitor">
+                <div class="global-score">
+                    <div class="g-green">VERDE: <span id="globalGreen">0</span> VITORIAS</div>
+                    <div class="g-red">VERM: <span id="globalRed">0</span> VITORIAS</div>
+                </div>
+
+                <div class="screen-content">
+                    <div id="phaseDisplay">SYSTEM OFFLINE</div>
+                    <div id="questionDisplay">Aguardando início do evento...</div>
+
+                    <div id="optionsContainer" class="options">
+                        <div class="option-text"><strong>[ A ]</strong> <span id="optionAText"></span></div>
+                        <div class="option-text"><strong>[ B ]</strong> <span id="optionBText"></span></div>
+                    </div>
+
+                    <button id="startBtn" class="btn btn-start" onclick="startGame()">INICIAR SISTEMA</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="desk red-team">
+            <h2>Time Vermelho</h2>
+            <div class="progress-container">
+                <div style="text-align: center; margin-bottom: 5px;">Energia: <span id="redTotalScore"
+                        style="font-size: 24px; font-weight: bold; color: var(--red-glow);">0</span>/100</div>
+                <div class="progress-bar-bg">
+                    <div class="cycle-text">Ciclo: <span id="redCycleText">0</span>/10</div>
+                    <div id="redCycleBar" class="progress-fill fill-red"></div>
+                </div>
+            </div>
+            <div class="controls">
+                <button id="redGenerateBtn" class="btn btn-generate" onclick="sendClick('red')">GIRAR MANIVELA</button>
+                <div id="redAnswerBlock" class="answer-buttons">
+                    <button class="btn btn-answer" onclick="sendAnswer('red', 'A')">A</button>
+                    <button class="btn btn-answer" onclick="sendAnswer('red', 'B')">B</button>
+                </div>
+                <div id="redWait" class="waiting-text">RESPOSTA ENVIADA!</div>
+            </div>
+        </div>
+    </div>
+
+    <button id="resetBtn">Segure 5s para Reset Geral</button>
+
+    <script>
+        const API_URL = "http://localhost:8080/api/game";
+
+        setInterval(fetchGameState, 500);
+
+        async function fetchGameState() {
+            try {
+                const response = await fetch(`${API_URL}/state`);
+                const state = await response.json();
+                updateUI(state);
+            } catch (err) { }
+        }
+
+        async function startGame() { await fetch(`${API_URL}/start`, { method: 'POST' }); }
+        async function sendClick(team) { await fetch(`${API_URL}/click/${team}`, { method: 'POST' }); }
+        async function sendAnswer(team, choice) { await fetch(`${API_URL}/answer/${team}/${choice}`, { method: 'POST' }); }
+
+        function updateUI(state) {
+            document.getElementById("globalGreen").innerText = state.globalGreenWins;
+            document.getElementById("globalRed").innerText = state.globalRedWins;
+
+            document.getElementById("greenTotalScore").innerText = state.greenScore;
+            document.getElementById("redTotalScore").innerText = state.redScore;
+            document.getElementById("greenCycleText").innerText = state.greenCycleScore;
+            document.getElementById("redCycleText").innerText = state.redCycleScore;
+            document.getElementById("greenCycleBar").style.width = (state.greenCycleScore * 10) + "%";
+            document.getElementById("redCycleBar").style.width = (state.redCycleScore * 10) + "%";
+
+            const phaseDisplay = document.getElementById("phaseDisplay");
+            const questionDisplay = document.getElementById("questionDisplay");
+            const optionsContainer = document.getElementById("optionsContainer");
+            const startBtn = document.getElementById("startBtn");
+
+            const greenGen = document.getElementById("greenGenerateBtn");
+            const redGen = document.getElementById("redGenerateBtn");
+
+            const greenAns = document.getElementById("greenAnswerBlock");
+            const redAns = document.getElementById("redAnswerBlock");
+            const greenWait = document.getElementById("greenWait");
+            const redWait = document.getElementById("redWait");
+
+            // Reseta exibições de botões por padrão
+            setDisplay(greenAns.children, "none"); setDisplay(redAns.children, "none");
+            greenWait.style.display = "none"; redWait.style.display = "none";
+
+            if (state.phase === "STANDBY") {
+                phaseDisplay.innerText = "STANDBY";
+                questionDisplay.innerText = "Aguardando inicialização...";
+                startBtn.style.display = "block";
+                optionsContainer.style.display = "none";
+                greenGen.style.display = "block"; redGen.style.display = "block";
+                greenGen.disabled = true; redGen.disabled = true;
+            }
+            else if (state.phase === "GENERATING") {
+                phaseDisplay.innerText = "FASE: GERAÇÃO DE ENERGIA";
+                questionDisplay.innerText = "Girem as manivelas!";
+                startBtn.style.display = "none";
+                optionsContainer.style.display = "none";
+                greenGen.style.display = "block"; redGen.style.display = "block";
+                greenGen.disabled = false; redGen.disabled = false;
+            }
+            else if (state.phase === "EVENT") {
+                phaseDisplay.innerText = "⚡ ALERTA DE EMBATE ⚡";
+                questionDisplay.innerText = state.currentQuestionText;
+                document.getElementById("optionAText").innerText = state.currentOptionA;
+                document.getElementById("optionBText").innerText = state.currentOptionB;
+
+                startBtn.style.display = "none";
+                optionsContainer.style.display = "flex";
+                greenGen.style.display = "none"; redGen.style.display = "none";
+
+                // Se o time já respondeu, mostra mensagem. Senão, mostra os botões A e B.
+                if (state.greenChoice) { greenWait.style.display = "block"; }
+                else { setDisplay(greenAns.children, "block"); }
+
+                if (state.redChoice) { redWait.style.display = "block"; }
+                else { setDisplay(redAns.children, "block"); }
+            }
+            else if (state.phase === "FINISHED") {
+                phaseDisplay.innerText = "FIM DE JOGO";
+                questionDisplay.innerText = `VITÓRIA DA EQUIPE ${state.winner}!`;
+                startBtn.style.display = "block";
+                startBtn.innerText = "NOVA PARTIDA";
+                optionsContainer.style.display = "none";
+                greenGen.style.display = "block"; redGen.style.display = "block";
+                greenGen.disabled = true; redGen.disabled = true;
+            }
+        }
+
+        function setDisplay(elements, displayValue) {
+            Array.from(elements).forEach(el => el.style.display = displayValue);
+        }
+
+        // Lógica de Reset
+        let resetTimer;
+        const resetBtn = document.getElementById('resetBtn');
+        resetBtn.addEventListener('mousedown', () => {
+            resetBtn.innerText = "Segurando...";
+            resetTimer = setTimeout(async () => {
+                await fetch(`${API_URL}/reset`, { method: 'POST' });
+                resetBtn.innerText = "Reset Completo!";
+                setTimeout(() => resetBtn.innerText = "Segure 5s para Reset Geral", 2000);
+            }, 5000);
+        });
+        resetBtn.addEventListener('mouseup', () => { clearTimeout(resetTimer); if (resetBtn.innerText !== "Reset Completo!") resetBtn.innerText = "Segure 5s para Reset Geral"; });
+        resetBtn.addEventListener('mouseleave', () => { clearTimeout(resetTimer); });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,7 @@
+CREATE TABLE question (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    text VARCHAR(255) NOT NULL,
+    optiona VARCHAR(255) NOT NULL,
+    optionb VARCHAR(255) NOT NULL,
+    correct_option VARCHAR(1) NOT NULL
+);
